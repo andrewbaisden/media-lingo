@@ -81,7 +81,9 @@ export type OrganizationList = z.infer<typeof organizationsSchema>;
 export type HappyScribeOrder = z.infer<typeof orderSchema>;
 export type HappyScribeExport = z.infer<typeof exportSchema>;
 
-export function parseSignedUpload(data: unknown): SignedUpload | null {
+export function parseSignedUpload(
+  data: unknown,
+): (SignedUpload & { signedUrl: string }) | null {
   const parsed = signedUploadSchema.safeParse(data);
   if (!parsed.success) {
     return null;
