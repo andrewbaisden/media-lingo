@@ -11,7 +11,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "test:integration": "node scripts/happyscribe-integration.mjs"
+    "test:integration": "node scripts/happyscribe-integration.mjs",
+    "verify": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
+    "agent:boot": "node scripts/agent-boot.mjs",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",
