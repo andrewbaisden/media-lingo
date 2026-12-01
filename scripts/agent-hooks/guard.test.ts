@@ -82,6 +82,26 @@ describe("git push", () => {
   });
 });
 
+describe("git hooks", () => {
+  it.each([
+    "git push --no-verify",
+    "git push --no-verify origin HEAD:main",
+    "git -c core.hooksPath=/dev/null push",
+    "git config core.hooksPath /tmp/none",
+    "git config --unset core.hooksPath",
+  ])("blocks %s", (command) => {
+    expect(checkCommand(command)).toMatch(/skip git hooks/);
+  });
+
+  it.each([
+    "git config core.hooksPath .githooks",
+    "git config --get core.hooksPath",
+    "git commit --no-verify -m wip",
+  ])("allows %s", (command) => {
+    expect(checkCommand(command)).toBeNull();
+  });
+});
+
 describe("rm", () => {
   it.each([
     "rm -rf node_modules",

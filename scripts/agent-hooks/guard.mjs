@@ -140,6 +140,23 @@ function isForcePush(words) {
     );
 }
 
+/** git push --no-verify, or pointing core.hooksPath anywhere but .githooks. */
+function skipsGitHooks(words) {
+  const gitAt = words.findIndex((w) => w === "git" || w.endsWith("/git"));
+  if (gitAt === -1) return false;
+  const rest = words.slice(gitAt + 1);
+  if (rest.includes("push") && rest.includes("--no-verify")) return true;
+  return rest.some((w, i) => {
+    if (/^core\.hookspath=/i.test(w)) return w.split("=")[1] !== ".githooks";
+    if (/^core\.hookspath$/i.test(w) && rest.includes("config")) {
+      const value = rest[i + 1];
+      if (rest.some((x) => x.startsWith("--unset"))) return true;
+      return value !== undefined && value !== ".githooks";
+    }
+    return false;
+  });
+}
+
 function isRecursiveForceRm(words) {
   const rmAt = words.findIndex((w) => w === "rm" || w.endsWith("/rm"));
   if (rmAt === -1) return false;
@@ -174,6 +191,9 @@ function checkShell(command, depth) {
   for (const words of commands) {
     if (isForcePush(words)) {
       return "Blocked: force-push (--force, --force-with-lease, -f, +refspec) is not allowed. Push normally or ask a human.";
+    }
+    if (skipsGitHooks(words)) {
+      return "Blocked: agents must not skip git hooks (--no-verify or a different core.hooksPath). Push a branch and open a PR.";
     }
     if (isRecursiveForceRm(words)) {
       return "Blocked: rm -rf is not allowed. Delete specific files, or ask a human.";

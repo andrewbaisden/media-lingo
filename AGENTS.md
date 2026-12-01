@@ -25,6 +25,8 @@ MediaLingo transcribes an audio or video file, translates the transcript, and sp
 - Agents work on a branch, open a PR against `main`, and never merge. Humans merge and deploy.
 - You are not done until `pnpm verify` passes (lint, typecheck, test, build).
 - Dispatch work with the BRIEF template: [docs/agents/BRIEF.md](docs/agents/BRIEF.md).
+- A local pre-push hook (`.githooks/pre-push`) refuses any push to `refs/heads/main` and tells you to open a PR. `pnpm install` enables it via the `prepare` script (`git config core.hooksPath .githooks`); run `pnpm prepare` if `git config core.hooksPath` is empty. It does not run verify.
+- Deliberate bypass, for Andrew only: `git push --no-verify`. Agents must never use `--no-verify` and must never change `core.hooksPath`.
 - When an agent makes the same mistake twice, log it in [docs/agent-mistakes.md](docs/agent-mistakes.md) and turn it into a rule, then a lint or test.
 
 ## Setup
@@ -60,7 +62,7 @@ CI: `.github/workflows/ci.yml` runs `pnpm verify` and `pnpm test:e2e` on pull re
 
 Claude Code (`.claude/settings.json`), Codex (`.codex/hooks.json`) and Cline (`.clinerules/hooks/`) share `scripts/agent-hooks/hook.mjs`:
 
-- PreToolUse denies `.env*` access (except `.env.example`), force-push, `rm -rf`, and non-local database URLs.
+- PreToolUse denies `.env*` access (except `.env.example`), force-push, `git push --no-verify` or changing `core.hooksPath`, `rm -rf`, and non-local database URLs.
 - PostToolUse runs Prettier and `eslint --fix` on the edited file.
 - Stop (Cline: TaskComplete) runs `pnpm verify` when the tree changed since the last pass and feeds failures back.
 

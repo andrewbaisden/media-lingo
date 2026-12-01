@@ -66,6 +66,8 @@ pnpm verify   # lint, typecheck, test and build in one go; CI runs this
 
 `pnpm agent:boot` starts the dev server on a port derived from the checkout path, so parallel worktrees do not collide. Agent rules live in [AGENTS.md](AGENTS.md).
 
+`pnpm install` turns on a local pre-push hook that refuses direct pushes to `main`; push a branch and open a pull request instead.
+
 `pnpm test` does not call HappyScribe. `pnpm test:e2e` runs the product flow with the API routes mocked.
 
 ```bash
