@@ -1,0 +1,3 @@
+#!/usr/bin/env sh
+# Cline PreToolUse hook. Shared logic lives in scripts/agent-hooks/hook.mjs.
+exec node "$(git rev-parse --show-toplevel)/scripts/agent-hooks/hook.mjs" pre --agent=cline
