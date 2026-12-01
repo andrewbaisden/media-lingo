@@ -61,7 +61,10 @@ pnpm typecheck
 pnpm test
 pnpm test:e2e
 pnpm build
+pnpm verify   # lint, typecheck, test and build in one go; CI runs this
 ```
+
+`pnpm agent:boot` starts the dev server on a port derived from the checkout path, so parallel worktrees do not collide. Agent rules live in [AGENTS.md](AGENTS.md).
 
 `pnpm test` does not call HappyScribe. `pnpm test:e2e` runs the product flow with the API routes mocked.
 
